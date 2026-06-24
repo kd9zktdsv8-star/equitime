@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EquiTime</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { -webkit-user-select: none; user-select: none; }
+    input, select { -webkit-user-select: text; user-select: text; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    const Icons = {
+      Sparkles: () => (<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>),
+      Volume2: () => (<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>),
+      VolumeX: () => (<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>),
+      RotateCcw: () => (<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>),
+      BookOpen: () => (<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>),
+      Tv: () => (<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><path d="m17 2-5 5-5-5"/></svg>),
+      Pause: () => (<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>),
+      Square: () => (<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>),
+      Tag: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M6 8h.01"/></svg>),
+      Sliders: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>),
+      ChevronDown: ({ className }) => (<svg className={className} xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg>),
+      Plus: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>),
+      Minus: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="5" x2="19" y1="12" y2="12"/></svg>),
+      Award: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>),
+      TrendingUp: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>),
+      History: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>),
+      Smartphone: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>),
+      Trash2: () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>),
+      Info: () => (<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>)
+    };
+    function App() {
+      const getSavedValue = (key, defaultValue) => {
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved !== null) return JSON.parse(saved);
+        } catch (e) { console.warn(e); }
+        return defaultValue;
+      };
+      const [equity, setEquity] = useState(() => getSavedValue('equitime_equity', 1800));
+      const [activeMode, setActiveMode] = useState('idle');
+      const [sessionSeconds, setSessionSeconds] = useState(0);
+      const [history, setHistory] = useState(() => getSavedValue('equitime_history', [
+        { id: 1, type: 'earn', duration: 3600, timestamp: new Date(Date.now() - 3600 * 4000).toISOString(), notes: 'Finished Chapter 4', category: '📚 Reading' },
+        { id: 2, type: 'spend', duration: 1800, timestamp: new Date(Date.now() - 3600 * 2000).toISOString(), notes: 'Watched sitcom episode', category: '📺 TV/Streaming' }
+      ]));
+      const [soundEnabled, setSoundEnabled] = useState(() => getSavedValue('equitime_sound_enabled', true));
+      const [conversionRate, setConversionRate] = useState(() => getSavedValue('equitime_conversion_rate', 1.0));
+      const [earnCategories, setEarnCategories] = useState(() => getSavedValue('equitime_earn_categories', ['📚 Reading', '🧠 Studying', '✍️ Writing', '💼 Deep Work', '🏃‍♂️ Exercise']));
+      const [spendCategories, setSpendCategories] = useState(() => getSavedValue('equitime_spend_categories', ['📺 TV/Streaming', '📱 Social Media', '🎮 Gaming', '🌐 Web Browsing', '💤 Relaxation']));
+      const [activeEarnCategory, setActiveEarnCategory] = useState(() => earnCategories[0]);
+      const [activeSpendCategory, setActiveSpendCategory] = useState(() => spendCategories[0]);
+      const [newEarnCat, setNewEarnCat] = useState('');
+      const [newSpendCat, setNewSpendCat] = useState('');
+      const [showSettingsPanel, setShowSettingsPanel] = useState(false);
+      const [showCategoryPanel, setShowCategoryPanel] = useState(false);
+      const [adjustMinutes, setAdjustMinutes] = useState(15);
+      const [sessionNotes, setSessionNotes] = useState('');
+      const [totalEarnedToday, setTotalEarnedToday] = useState(0);
+      const [totalSpentToday, setTotalSpentToday] = useState(0);
+      const timerRef = useRef(null);
+      const audioContextRef = useRef(null);
+      useEffect(() => { localStorage.setItem('equitime_equity', JSON.stringify(equity)); }, [equity]);
+      useEffect(() => { localStorage.setItem('equitime_history', JSON.stringify(history)); }, [history]);
+      useEffect(() => { localStorage.setItem('equitime_sound_enabled', JSON.stringify(soundEnabled)); }, [soundEnabled]);
+      useEffect(() => { localStorage.setItem('equitime_conversion_rate', JSON.stringify(conversionRate)); }, [conversionRate]);
+      useEffect(() => { localStorage.setItem('equitime_earn_categories', JSON.stringify(earnCategories)); }, [earnCategories]);
+      useEffect(() => { localStorage.setItem('equitime_spend_categories', JSON.stringify(spendCategories)); }, [spendCategories]);
+      const playSound = (type) => {
+        if (!soundEnabled) return;
+        try {
+          if (!audioContextRef.current) { audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)(); }
+          const ctx = audioContextRef.current;
+          if (type === 'start') {
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
+          } else if (type === 'pause') {
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
+          } else if (type === 'alarm') {
+            for (let i = 0; i < 3; i++) {
+              const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(880, ctx.currentTime + i * 0.25);
+              gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.25);
+              osc.connect(gain); gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + i * 0.25); osc.stop(ctx.currentTime + i * 0.25 + 0.2);
+            }
+          }
+        } catch (e) { console.warn(e); }
+      };
+      useEffect(() => {
+        const todayStr = new Date().toDateString();
+        let earned = 0; let spent = 0;
+        history.forEach(item => {
+          if (new Date(item.timestamp).toDateString() === todayStr) {
+            if (item.type === 'earn') earned += item.duration; else spent += item.duration;
+          }
+        });
+        setTotalEarnedToday(earned); setTotalSpentToday(spent);
+      }, [history]);
+      useEffect(() => {
+        if (activeMode === 'reading') {
+          timerRef.current = setInterval(() => { setEquity(prev => prev + (1 * conversionRate)); setSessionSeconds(prev => prev + 1); }, 1000);
+        } else if (activeMode === 'spending') {
+          timerRef.current = setInterval(() => {
+            setEquity(prev => {
+              if (prev <= 1) { clearInterval(timerRef.current); setActiveMode('idle'); playSound('alarm'); saveSession('spend', sessionSeconds + 1, activeSpendCategory, 'Equity depleted!'); return 0; }
+              return prev - 1;
+            });
+            setSessionSeconds(prev => prev + 1);
+          }, 1000);
+        }
+        return () => { if (timerRef.current) clearInterval(timerRef.current); };
+      }, [activeMode, sessionSeconds, conversionRate, activeEarnCategory, activeSpendCategory]);
+      const saveSession = (type, duration, category, customNotes = '') => {
+        if (duration <= 0) return;
+        const defaultNotes = type === 'earn' ? `Completed session of ${category}` : `Relaxed with ${category}`;
+        const newLog = { id: Date.now(), type, duration, rateUsed: type === 'earn' ? conversionRate : null, category, timestamp: new Date().toISOString(), notes: customNotes || sessionNotes || defaultNotes };
+        setHistory(prev => [newLog, ...prev]); setSessionSeconds(0); setSessionNotes('');
+      };
+      const startReading = () => { if (activeMode === 'spending') { saveSession('spend', sessionSeconds, activeSpendCategory); } setActiveMode('reading'); playSound('start'); };
+      const startSpending = () => { if (equity <= 0) { playSound('alarm'); return; } if (activeMode === 'reading') { saveSession('earn', sessionSeconds, activeEarnCategory); } setActiveMode('spending'); playSound('start'); };
+      const pauseTimer = () => { playSound('pause'); if (activeMode === 'reading') { saveSession('earn', sessionSeconds, activeEarnCategory); } else if (activeMode === 'spending') { saveSession('spend', sessionSeconds, activeSpendCategory); } setActiveMode('idle'); };
+      const cancelSession = () => { if (activeMode === 'reading') { setEquity(prev => Math.max(0, prev - (sessionSeconds * conversionRate))); } else if (activeMode === 'spending') { setEquity(prev => prev + sessionSeconds); } setActiveMode('idle'); setSessionSeconds(0); setSessionNotes(''); };
+      const adjustEquity = (minutes, isAddition) => {
+        const secondsToAdjust = minutes * 60;
+        if (isAddition) { setEquity(prev => prev + secondsToAdjust); saveSession('earn', secondsToAdjust, activeEarnCategory, `Manual (+${minutes}m)`); }
+        else { setEquity(prev => Math.max(0, prev - secondsToAdjust)); saveSession('spend', secondsToAdjust, activeSpendCategory, `Manual (-${minutes}m)`); }
+      };
+      const addEarnCategory = () => { if (newEarnCat.trim() && !earnCategories.includes(newEarnCat.trim())) { setEarnCategories(prev => [...prev, newEarnCat.trim()]); setActiveEarnCategory(newEarnCat.trim()); setNewEarnCat(''); } };
+      const addSpendCategory = () => { if (newSpendCat.trim() && !spendCategories.includes(newSpendCat.trim())) { setSpendCategories(prev => [...prev, newSpendCat.trim()]); setActiveSpendCategory(newSpendCat.trim()); setNewSpendCat(''); } };
+      const deleteCategory = (type, categoryToDelete) => {
+        if (type === 'earn') {
+          if (earnCategories.length <= 1) return;
+          const updated = earnCategories.filter(c => c !== categoryToDelete); setEarnCategories(updated);
+          if (activeEarnCategory === categoryToDelete) { setActiveEarnCategory(updated[0]); }
+        } else {
+          if (spendCategories.length <= 1) return;
+          const updated = spendCategories.filter(c => c !== categoryToDelete); setSpendCategories(updated);
+          if (activeSpendCategory === categoryToDelete) { setActiveSpendCategory(updated[0]); }
+        }
+      };
+      const formatTime = (totalSeconds) => {
+        const absoluteSeconds = Math.abs(Math.round(totalSeconds));
+        const hrs = Math.floor(absoluteSeconds / 3600); const mins = Math.floor((absoluteSeconds % 3600) / 60); const secs = absoluteSeconds % 60;
+        return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      };
+      const formatTimestamp = (isoString) => { return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+      const deleteHistoryItem = (id, type, duration) => {
+        setHistory(prev => prev.filter(item => item.id !== id));
+        if (type === 'earn') { const item = history.find(i => i.id === id); const rate = item?.rateUsed ?? conversionRate; setEquity(prev => Math.max(0, prev - (duration * rate))); }
+        else { setEquity(prev => prev + duration); }
+      };
+      const resetAll = () => {
+        if (window.confirm("Permanently clear everything?")) {
+          localStorage.clear(); setEquity(0); setActiveMode('idle'); setSessionSeconds(0); setHistory([]); setConversionRate(1.0);
+          setEarnCategories(['📚 Reading', '🧠 Studying', '✍️ Writing', '💼 Deep Work', '🏃‍♂️ Exercise']);
+          setSpendCategories(['📺 TV/Streaming', '📱 Social Media', '🎮 Gaming', '🌐 Web Browsing', '💤 Relaxation']);
+          setActiveEarnCategory('📚 Reading'); setActiveSpendCategory('📺 TV/Streaming'); setTotalEarnedToday(0); setTotalSpentToday(0);
+        }
+      };
+      const equityRatio = totalEarnedToday > 0 ? ((totalSpentToday / totalEarnedToday) * 100).toFixed(0) : 0;
+      const getRateDescription = (rate) => {
+        if (rate === 1.0) return "1:1 Balance (1 hr of Focus earns 1 hr of Free Time)";
+        if (rate === 0.5) return "Hardcore 2:1 (1 hr of Focus earns 30 mins of Free Time)";
+        if (rate === 0.75) return "Disciplined 4:3 (1 hr of Focus earns 45 mins of Free Time)";
+        if (rate === 1.5) return "Relaxed 1:1.5 (1 hr of Focus earns 1.5 hrs of Free Time)";
+        if (rate === 2.0) return "Generous 1:2 (1 hr of Focus earns 2 hrs of Free Time)";
+        return `Custom Ratio (60 mins of Focus earns ${Math.round(rate * 60)} mins of Free Time)`;
+      };
+      return (
+        <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+          <header className="border-b border-slate-900 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
+            <div className="max-w-4xl mx-auto flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-indigo-600 rounded-xl text-white"><Icons.Sparkles /></div>
+                <div>
+                  <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 via-indigo-400 to-amber-400 bg-clip-text text-transparent">EquiTime</h1>
+                  <p className="text-[11px] text-slate-400 font-medium">Auto-Saving Time Equity Engine</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setSoundEnabled(!soundEnabled)} className={`p-2 rounded-lg border transition-all ${soundEnabled ? 'bg-indigo-950/40 text-indigo-400 border-indigo-800' : 'bg-slate-800 text-slate-500 border-slate-700'}`}>{soundEnabled ? <Icons.Volume2 /> : <Icons.VolumeX />}</button>
+                <button onClick={resetAll} className="p-2 rounded-lg border border-slate-850 hover:border-red-900 text-slate-400 hover:text-red-400 hover:bg-red-950/20"><Icons.RotateCcw /></button>
+              </div>
+            </div>
+          </header>
+          <main className="flex-1 p-4 max-w-4xl w-full mx-auto space-y-6">
+            <section className="bg-slate-900 border border-slate-800 rounded-3xl p-6 relative overflow-hidden shadow-2xl">
+              <div className="flex flex-col items-center justify-center relative z-10 text-center">
+                <div className="mb-1 text-xs text-indigo-400 flex items-center gap-1 bg-indigo-950/40 border border-indigo-900/30 px-3 py-1 rounded-full font-medium">
+                  <Icons.Tag /> Focus: <span className="font-bold text-emerald-400">{activeEarnCategory}</span> <span className="text-slate-600">|</span> Relax: <span className="font-bold text-amber-400">{activeSpendCategory}</span>
+                </div>
+                <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mt-2">Available Time Balance</span>
+                <div className={`text-5xl md:text-7xl font-mono font-bold tracking-wider my-3 transition-colors ${activeMode === 'reading' ? 'text-emerald-400' : activeMode === 'spending' ? 'text-amber-400' : equity > 0 ? 'text-slate-100' : 'text-red-400'}`}>{formatTime(equity)}</div>
+                <div className="mb-6">
+                  {activeMode === 'reading' && (<div className="flex flex-col items-center gap-1"><div className="flex items-center gap-2 bg-emerald-950/50 border border-emerald-800 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-semibold animate-pulse"><Icons.BookOpen /> Earning via {activeEarnCategory}</div><span className="text-[10px] text-slate-400">Applying {conversionRate}x rate</span></div>)}
+                  {activeMode === 'spending' && (<div className="flex flex-col items-center gap-1"><div className="flex items-center gap-2 bg-amber-950/50 border border-amber-800 text-amber-300 px-4 py-1.5 rounded-full text-xs font-semibold animate-pulse"><Icons.Tv /> Spending via {activeSpendCategory}</div><span className="text-[10px] text-slate-400">Draining balance</span></div>)}
+                  {activeMode === 'idle' && (<div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-semibold"><span className="w-2 h-2 bg-slate-400 rounded-full animate-ping" /> Safe and Saved</div>)}
+                </div>
+                {activeMode !== 'idle' && (
+                  <div className="bg-slate-950/80 px-4 py-2.5 rounded-xl border border-slate-800 mb-6 w-full max-w-sm">
+                    <p className="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Current Tracker</p>
+                    <div className="flex justify-between items-center px-4">
+                      <div><p className="text-[10px] text-slate-500">Real Time</p><p className="text-sm font-mono font-bold text-slate-300">{formatTime(sessionSeconds)}</p></div>
+                      <div className="h-6 w-px bg-slate-800" />
+                      <div><p className="text-[10px] text-slate-500">Impact</p><p className="text-sm font-mono font-bold text-indigo-400">{activeMode === 'reading' ? `+${formatTime(sessionSeconds * conversionRate)}` : `-${formatTime(sessionSeconds)}`}</p></div>
+                    </div>
+                  </div>
+                )}
+                <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
+                  {activeMode === 'idle' ? (
+                    <>
+                      <button onClick={startReading} className="flex-1 flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-semibold py-4 px-6 rounded-2xl shadow-lg active:scale-95 transition-all"><Icons.BookOpen />Start Focusing</button>
+                      <button onClick={startSpending} disabled={equity <= 0} className={`flex-1 flex items-center justify-center gap-3 font-semibold py-4 px-6 rounded-2xl active:scale-95 transition-all ${equity > 0 ? 'bg-gradient-to-r from-amber-600 to-orange-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed border'}`}><Icons.Tv />Spend Time</button>
+                    </>
+                  ) : (
+                    <div className="flex gap-2 w-full">
+                      <button onClick={pauseTimer} className="flex-2 flex-grow flex items-center justify-center gap-3 bg-slate-100 hover:bg-slate-200 text-slate-950 font-bold py-4 px-6 rounded-2xl active:scale-95 transition-all"><Icons.Pause />Pause & Save</button>
+                      <button onClick={cancelSession} className="p-4 bg-slate-800 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-700 rounded-2xl active:scale-95 transition-all"><Icons.Square /></button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-slate-300 flex items-center gap-2"><Icons.Sliders />Conversion & Exchange Rates</h2>
+                  <button onClick={() => setShowSettingsPanel(!showSettingsPanel)} className="text-xs text-indigo-400 hover:underline flex items-center gap-1">{showSettingsPanel ? 'Collapse' : 'Customize'} <Icons.ChevronDown /></button>
+                </div>
+                <div className="bg-slate-950/50 p-3.5 rounded-xl border border-slate-850">
+                  <p className="text-xs font-semibold text-slate-200 mt-1">{getRateDescription(conversionRate)}</p>
+                </div>
+                {showSettingsPanel && (
+                  <div className="space-y-4 pt-2 border-t border-slate-850">
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {[0.5, 0.75, 1.0, 1.5, 2.0].map((rate) => (
+                        <button key={rate} onClick={() => setConversionRate(rate)} className={`py-1.5 px-1 rounded-lg text-xs font-bold transition-all border ${conversionRate === rate ? 'bg-indigo-600 text-white' : 'bg-slate-850 text-slate-400 border-slate-800'}`}>{rate}x</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-slate-300 flex items-center gap-2"><Icons.Tag />Categories</h2>
+                  <button onClick={() => setShowCategoryPanel(!showCategoryPanel)} className="text-xs text-indigo-400 hover:underline flex items-center gap-1">{showCategoryPanel ? 'Collapse' : 'Manage'} <Icons.ChevronDown /></button>
+                </div>
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] uppercase font-bold text-emerald-400">Earn Active</label>
+                    <select value={activeEarnCategory} onChange={(e) => setActiveEarnCategory(e.target.value)} className="w-full bg-slate-950 border border-slate-850 rounded-xl px-2 py-1.5 text-xs text-slate-300">{earnCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}</select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] uppercase font-bold text-amber-400">Spend Active</label>
+                    <select value={activeSpendCategory} onChange={(e) => setActiveSpendCategory(e.target.value)} className="w-full bg-slate-950 border border-slate-850 rounded-xl px-2 py-1.5 text-xs text-slate-300">{spendCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}</select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
